@@ -41,9 +41,13 @@ button{background:#0b7a6e;color:#fff;border:none;padding:6px 12px;border-radius:
 <script>
 let DATA=[];
 async function load(){
-  const r=await fetch('groups.json');
-  DATA=await r.json();
-  render('');
+  try{
+    const r=await fetch('groups.json');
+    DATA=await r.json();
+    render('');
+  }catch(e){
+    document.getElementById('count').textContent='خطأ في التحميل: '+e.message;
+  }
 }
 function render(filter){
   const q=filter.trim();
@@ -52,21 +56,30 @@ function render(filter){
     const code=(g.code||g.group||'').trim();
     const mat=(g['material group']||'').trim();
     const items=g.items||[];
-    let filteredItems=items;
-    let matchGroup = !q || code.includes(q) || mat.includes(q);
-    if(q && !matchGroup){
-      filteredItems = items.filter(it=>it.includes(q));
-      if(!filteredItems.length) return;
+    if(!q){
+      totalGroups++; totalItems+=items.length;
+      html+=`<div class="group"><div class="group-head" onclick="toggle(${idx},this)"><div><div class="code">${code}</div><div class="mat">${mat}</div><div class="dr">${items.length} صنف</div></div><span>▼</span></div><div class="items" id="items-${idx}"></div></div>`;
+    } else {
+      const matchGroup = code.includes(q) || mat.includes(q);
+      const filtered = matchGroup ? items : items.filter(it=>it.includes(q));
+      if(!filtered.length) return;
+      totalGroups++; totalItems+=filtered.length;
+      let itemsHtml=filtered.map(it=>`<div class="item"><span>${it}</span><button onclick="copyText('${it.replace(/'/g,"\\'")}')">نسخ</button></div>`).join('');
+      html+=`<div class="group"><div class="group-head" onclick="toggle(${idx},this)"><div><div class="code">${code}</div><div class="mat">${mat}</div><div class="dr">${filtered.length} صنف</div></div><span>▼</span></div><div class="items open" id="items-${idx}">${itemsHtml}</div></div>`;
     }
-    totalGroups++; totalItems+=filteredItems.length;
-    let itemsHtml=filteredItems.map(it=>`<div class="item"><span>${it}</span><button onclick="copyText('${it.replace(/'/g,"\\'")}')">نسخ</button></div>`).join('');
-    html+=`<div class="group"><div class="group-head" onclick="toggle(${idx})"><div><div class="code">${code}</div><div class="mat">${mat}</div><div class="dr">${filteredItems.length} صنف</div></div><span>▼</span></div><div class="items ${q?'open':''}" id="items-${idx}">${itemsHtml||'لا توجد أصناف'}</div></div>`;
   });
   document.getElementById('count').textContent=`${totalGroups} شركة - ${totalItems} صنف`;
   document.getElementById('list').innerHTML=html||'لا توجد نتائج';
 }
-function toggle(i){
-  document.getElementById('items-'+i).classList.toggle('open');
+function toggle(i,head){
+  const box=document.getElementById('items-'+i);
+  if(!box) return;
+  if(!box.dataset.loaded){
+    const items=DATA[i].items||[];
+    box.innerHTML=items.map(it=>`<div class="item"><span>${it}</span><button onclick="copyText('${it.replace(/'/g,"\\'")}')">نسخ</button></div>`).join('')||'لا توجد أصناف';
+    box.dataset.loaded='1';
+  }
+  box.classList.toggle('open');
 }
 function copyText(t){
   navigator.clipboard.writeText(t).then(()=>{
