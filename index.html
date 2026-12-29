@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>وارد Zizo</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 body{font-family:sans-serif;background:#0f172a;color:#fff;margin:0;padding:16px}
 h1{text-align:center}
@@ -50,32 +56,4 @@ function render(q){
   if(q && !d.code.toLowerCase().includes(q) && !d['material group'].toLowerCase().includes(q)) return;
   count++; if(count>100) return;
   let div=document.createElement('div'); div.className='card';
-  div.innerHTML=`<b>${d.code} - ${d['material group']}</b> <span style="color:#94a3b8">(${d.items.length} صنف)</span><br><button class="small" onclick="toggle(${idx})">عرض الأصناف</button> <button class="small" onclick="makeList(${idx},0)">الشركة كلها</button> <button class="small" onclick="makeListCount(${idx})">بعداد أصناف</button><div id="items${idx}" style="display:none;margin-top:8px">${d.items.map(x=>{let e=catInfo(x)[0]; return e+' • '+x;}).join('<br>')}</div>`;
-  list.appendChild(div);
- });
-}
-function toggle(i){let e=document.getElementById('items'+i); e.style.display=e.style.display=='none'?'block':'none';}
-function makeList(i,limit){
- let d=data[i]; let items=limit>0?d.items.slice(0,limit):d.items;
- let groups={};
- items.forEach(it=>{
-   let info=catInfo(it);
-   let key=info[0]+' '+info[1];
-   (groups[key]=groups[key]||[]).push(info[0]+' • '+it);
- });
- let txt=`*${d.code} - ${d['material group']}* (${items.length} صنف)\n`;
- for(let k in groups){ txt+=`\n${k}:\n`+groups[k].join('\n')+'\n'; }
- document.getElementById('out').value=txt;
- window.scrollTo(0,document.body.scrollHeight);
-}
-function makeListCount(i){
- let n=prompt('عايز كام صنف من الشركة دي؟\nسيبها فاضية = الشركة كلها\nمثال: 10 أو 20 أو 50');
- if(n===null) return;
- n=parseInt(n);
- if(isNaN(n)||n<=0){ makeList(i,0); } else { makeList(i,n); }
-}
-function sendWA(){let t=document.getElementById('out').value; window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}
-document.getElementById('q').oninput=e=>render(e.target.value);
-</script>
-</body>
-</html>
+  div.innerHTML=`<b>${d.code} - ${d['material group']}</b> <span style="color:#94a3b8">(${d.items.length} صنف)</span><br><button class="small" onclick="toggle(${idx})">عرض الأصناف</button> <button class="small" onclick="makeList(${idx},0)">الشركة كلها</button> <button class="small" onclick="makeListCount(${idx})">بعداد أصناف</button><div id="items${idx}" style="display:none;margin-top:8px">${d.items.map(x=>{let e=catInfo(x)[0]; return e
