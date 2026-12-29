@@ -7,25 +7,65 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
-body{font-family:system-ui,Arial;padding:16px;background:#f4f6f8}
-#msg{background:#fff;padding:14px;border-radius:12px;margin-top:12px;white-space:pre-wrap;word-break:break-all}
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;background:#f4f6f8;color:#222}
+header{background:#0b7a6e;color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:10}
+header h2{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+.wrap{max-width:900px;margin:auto;padding:12px}
+.search{width:100%;padding:12px;border-radius:12px;border:1px solid #ccc;font-size:16px;margin:10px 0}
+.count{background:#fff;padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.card{background:#fff;border-radius:12px;margin:8px 0;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card .info{flex:1}
+.card .code{font-weight:bold;color:#0b7a6e;font-size:16px}
+.card .mat{font-size:15px;margin:2px 0}
+.card .dr{font-size:13px;color:#666}
+button{background:#0b7a6e;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:99}
 </style>
 </head>
 <body>
+<header>
 <h2><img src="icon.png" style="width:50px;height:50px;vertical-align:middle;border-radius:12px"> Med</h2>
-<div id="msg">جاري تحميل groups.json...</div>
+<p>wared zizo - اختار الصنف وانسخه</p>
+</header>
+<div class="wrap">
+<input id="q" class="search" placeholder="ابحث بكود أو شركة أو اسم دكتور... مثال: فاركو أو D001">
+<div id="count" class="count">جاري التحميل...</div>
+<div id="list"></div>
+</div>
+<div id="toast" class="toast">تم النسخ ✓</div>
 <script>
-fetch('groups.json')
-.then(r=>{ 
-  document.getElementById('msg').textContent='حالة التحميل: '+r.status+' '+r.statusText;
-  return r.text();
-})
-.then(t=>{
-  document.getElementById('msg').textContent='وصل الملف، طوله '+t.length+' حرف\n\nأول 500 حرف:\n'+t.slice(0,500);
-})
-.catch(e=>{
-  document.getElementById('msg').textContent='خطأ: '+e.message;
-});
+let DATA=[];
+async function load(){
+  const r=await fetch('groups.json');
+  DATA=await r.json();
+  render('');
+}
+function render(filter){
+  const q=filter.trim();
+  let html='',n=0;
+  DATA.forEach(it=>{
+    const code=(it.code||it.group||'').trim();
+    const mat=(it['material group']||'').trim();
+    const dr=(it.dr||'').trim();
+    const text=`${code} ${mat} ${dr}`.trim();
+    if(q && !text.includes(q)) return;
+    n++;
+    html+=`<div class="card"><div class="info"><div class="code">${code}</div><div class="mat">${mat}</div><div class="dr">${dr}</div></div><button onclick="copyText(this)" data-text="${text.replace(/"/g,'&quot;')}">نسخ</button></div>`;
+  });
+  document.getElementById('count').textContent=`عدد النتائج: ${n}`;
+  document.getElementById('list').innerHTML=html||'لا توجد نتائج';
+}
+function copyText(btn){
+  navigator.clipboard.writeText(btn.dataset.text).then(()=>{
+    const t=document.getElementById('toast');
+    t.style.display='block';
+    setTimeout(()=>t.style.display='none',1500);
+  });
+}
+document.getElementById('q').addEventListener('input',e=>render(e.target.value));
+load();
 </script>
 </body>
 </html>
