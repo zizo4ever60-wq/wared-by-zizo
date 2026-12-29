@@ -11,7 +11,7 @@ input{width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;box-siz
 .card{background:#1e293b;margin:10px 0;padding:12px;border-radius:12px}
 .btn{background:#25D366;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;margin-top:10px;font-size:16px}
 .small{background:#334155;color:#fff;border:0;padding:8px 10px;border-radius:8px;margin-top:6px}
-textarea{width:100%;height:220px;margin-top:10px;border-radius:10px;padding:10px;box-sizing:border-box}
+textarea{width:100%;height:260px;margin-top:10px;border-radius:10px;padding:10px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -30,12 +30,16 @@ fetch('groups.json').then(r=>r.json()).then(j=>{
 });
 function cat(t){
  t=t.toLowerCase();
- if(/حقن|amp|vial|injection|ampoule/.test(t)) return '💉 حقن';
- if(/شراب|syrup|معلق|susp/.test(t)) return '🥤 شراب';
- if(/كريم|مرهم|cream|ointment|جل/.test(t)) return '🧴 كريمات';
- if(/قطرة|drop|eye/.test(t)) return '👁️ قطرات';
- if(/لبن|milk|حليب/.test(t)) return '🥛 ألبان';
- if(/قرص|tab|كبسول|cap|حبة/.test(t)) return '💊 أقراص وكبسولات';
+ if(/حقن|أمبول|فيال|إبرة|محلول وريدي|vial|ampoule|injection/.test(t)) return '💉 حقن';
+ if(/شراب|معلق|syrup|susp/.test(t)) return '🥤 شراب';
+ if(/كريم|مرهم|جيل|لوسيون|cream|ointment|gel|lotion/.test(t)) return '🧴 كريمات وجل';
+ if(/قطرة|قطرات|drop|eye|أذن|أنف/.test(t)) return '👁️ قطرات';
+ if(/لبن|حليب|milk/.test(t)) return '🥛 ألبان';
+ if(/أقراص|قرص|كبسولات|كبسولة|حبوب|tab|cap|tablet|capsule/.test(t)) return '💊 أقراص وكبسولات';
+ if(/بخاخ|سبراي|spray/.test(t)) return '🌬️ بخاخات';
+ if(/تحاميل|لبوس/.test(t)) return '💊 تحاميل';
+ if(/أكياس|حبيبات|مسحوق|بودرة|sachet|powder/.test(t)) return '📦 أكياس ومساحيق';
+ if(/شامبو|صابون/.test(t)) return '🧼 عناية';
  return '📦 أخرى';
 }
 function render(q){
