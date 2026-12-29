@@ -3,106 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Med - البحث عن الأدوية</title>
+<title>Med - wared zizo</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:12px}
-h2{text-align:center;color:#0d6efd}
-input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
-button{background:#0d6efd;color:#fff;border:none;cursor:pointer}
-button.green{background:#198754}
-button.gray{background:#6c757d}
-.card{background:#fff;padding:12px;margin:8px 0;border-radius:12px;display:flex;gap:8px;align-items:center}
-.card label{flex:1}
-.badge{background:#e9ecef;padding:4px 8px;border-radius:20px;font-size:12px}
-.row{display:flex;gap:6px}
-.row button{flex:1}
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;background:#f4f6f8;color:#222}
+header{background:#0b7a6e;color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:10}
+header h2{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+.wrap{max-width:900px;margin:auto;padding:12px}
+.search{width:100%;padding:12px;border-radius:12px;border:1px solid #ccc;font-size:16px;margin:10px 0}
+.group{background:#fff;border-radius:14px;margin:12px 0;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.group h3{margin:6px 4px;color:#0b7a6e}
+.company{border-top:1px solid #eee;padding:8px 4px}
+.company b{color:#333}
+.item{display:flex;justify-content:space-between;align-items:center;background:#f9fbfc;border:1px solid #e6ecef;border-radius:10px;padding:8px 10px;margin:6px 0}
+.item span{font-size:15px}
+button{background:#0b7a6e;color:#fff;border:none;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+button:active{transform:scale(.97)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:99}
 </style>
 </head>
 <body>
-<h2>🏥 Med</h2>
-<input id="search" placeholder="🔍 ابحث عن شركة أو صنف...">
-<div class="row">
-<button class="gray" onclick="setLimit(0)">الكل</button>
-<button class="gray" onclick="setLimit(10)">10</button>
-<button class="gray" onclick="setLimit(20)">20</button>
-<button class="gray" onclick="setLimit(50)">50</button>
+<header>
+<h2><img src="icon.png" style="width:50px;height:50px;vertical-align:middle;border-radius:12px"> Med</h2>
+<p>wared zizo - اختار الصنف وانسخه</p>
+</header>
+<div class="wrap">
+<input id="q" class="search" placeholder="ابحث عن صنف أو شركة...">
+<div id="list">جاري التحميل...</div>
 </div>
-<button class="green" onclick="copySelected()">📋 نسخ المحدد</button>
-<button onclick="copyAll()">📋 نسخ الكل</button>
-<div id="list"></div>
+<div id="toast" class="toast">تم النسخ ✓</div>
+
 <script>
-let groups=[],materials=[],byGroup={},limit=0,current=null,checked=new Set();
-function emoji(t){
- t=(t||'').toLowerCase();
- if(/حقن|امبول|أمبول|فيال|injection|ampoule|vial/.test(t))return'💉';
- if(/شراب|معلق|محلول|syrup|solution/.test(t))return'🍯';
- if(/كريم|مرهم|جل|cream|ointment|gel/.test(t))return'🧴';
- if(/عين|eye/.test(t))return'👁️';
- if(/أذن|اذن|ear/.test(t))return'👂';
- if(/بخاخ|spray/.test(t))return'💨';
- if(/قطرة|drops/.test(t))return'💧';
- if(/بودرة|مسحوق|powder/.test(t))return'✨';
- if(/طفل|بيبي|رضع|baby/.test(t))return'🍼';
- return'💊';
-}
-function fmt(items){
- return items.map(d=>`${emoji(d)} *${d}*\n──────────────────`).join('\n');
-}
+let DATA = [];
 async function load(){
- groups=await (await fetch('groups.json')).json();
- materials=await (await fetch('materials.json')).json();
- materials.forEach(m=>{
-   let g=String(m.group||'').trim();
-   (byGroup[g]=byGroup[g]||[]).push(String(m['material description']||'').trim());
- });
- showGroups('');
+  try{
+    const r = await fetch('groups.json');
+    const j = await r.json();
+    // groups.json ممكن يكون Array أو Object
+    if(Array.isArray(j)) DATA = j;
+    else if(j.groups) DATA = j.groups;
+    else DATA = Object.values(j);
+    render();
+  }catch(e){
+    document.getElementById('list').innerHTML = 'خطأ في تحميل groups.json';
+  }
 }
-function setLimit(v){limit=v; if(current)showItems(current);}
-function showGroups(q){
- current=null; checked.clear();
- let h='';
- groups.forEach(g=>{
-   let name=String(g.group||'').trim();
-   if(q && !name.toLowerCase().includes(q.toLowerCase()))return;
-   let c=(byGroup[name]||[]).length;
-   if(!c)return;
-   h+=`<div class="card"><label onclick="showItems('${name.replace(/'/g,"\\'")}')"><b>${name}</b> <span class="badge">${c} صنف</span></label><button style="width:auto" onclick="showItems('${name.replace(/'/g,"\\'")}')">فتح</button></div>`;
- });
- document.getElementById('list').innerHTML=h||'لا توجد نتائج';
+function render(filter=''){
+  const q = filter.trim();
+  let html='';
+  DATA.forEach(g=>{
+    const gName = g.name || g.group || 'مجموعة';
+    const companies = g.companies || g.items || [];
+    let gHtml='';
+    companies.forEach(c=>{
+      const cName = c.name || c.company || 'شركة';
+      const items = c.items || c.products || [];
+      let itemsHtml='';
+      items.forEach(it=>{
+        const name = typeof it==='string'? it : (it.name||it.item||'');
+        if(q && !name.includes(q) && !cName.includes(q)) return;
+        itemsHtml += `<div class="item"><span>${name}</span><button onclick="copyText('${name.replace(/'/g,"\\'")}')">نسخ</button></div>`;
+      });
+      if(itemsHtml) gHtml += `<div class="company"><b>${cName}</b>${itemsHtml}</div>`;
+    });
+    if(gHtml) html += `<div class="group"><h3>${gName}</h3>${gHtml}</div>`;
+  });
+  document.getElementById('list').innerHTML = html || 'لا توجد نتائج';
 }
-function showItems(g){
- current=g; checked.clear();
- let items=byGroup[g]||[];
- if(limit)items=items.slice(0,limit);
- let h=`<button class="gray" onclick="showGroups('')">⬅ رجوع للشركات</button><h3>${g} - ${items.length} صنف</h3>`;
- items.forEach((d,i)=>{
-   h+=`<div class="card"><input type="checkbox" style="width:22px;height:22px" onchange="toggle(this,'${d.replace(/'/g,"\\'")}')"><label>${emoji(d)} ${d}</label></div>`;
- });
- document.getElementById('list').innerHTML=h;
-}
-function toggle(cb,d){ cb.checked?checked.add(d):checked.delete(d); }
 function copyText(t){
- navigator.clipboard.writeText(t).then(()=>alert('✅ تم النسخ، الصقه في واتساب'));
+  navigator.clipboard.writeText(t).then(()=>{
+    const toast=document.getElementById('toast');
+    toast.style.display='block';
+    setTimeout(()=>toast.style.display='none',1500);
+  });
 }
-function copySelected(){
- if(!checked.size)return alert('اختر أصناف الأول');
- copyText(fmt([...checked]));
-}
-function copyAll(){
- if(!current)return alert('افتح شركة الأول');
- let items=byGroup[current]||[];
- if(limit)items=items.slice(0,limit);
- copyText(fmt(items));
-}
-document.getElementById('search').addEventListener('input',e=>{
- let q=e.target.value.trim();
- if(current && q){
-   let items=(byGroup[current]||[]).filter(d=>d.toLowerCase().includes(q.toLowerCase()));
-   let h=`<button class="gray" onclick="showItems(current)">⬅ رجوع</button><h3>${current} - ${items.length}</h3>`;
-   items.forEach(d=>{h+=`<div class="card"><input type="checkbox" style="width:22px;height:22px" onchange="toggle(this,'${d.replace(/'/g,"\\'")}')"><label>${emoji(d)} ${d}</label></div>`;});
-   document.getElementById('list').innerHTML=h;
- }else if(!current){showGroups(q);}
-});
+document.getElementById('q').addEventListener('input',e=>render(e.target.value));
 load();
 </script>
 </body>
