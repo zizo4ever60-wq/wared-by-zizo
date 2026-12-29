@@ -28,19 +28,19 @@ fetch('groups.json').then(r=>r.json()).then(j=>{
  document.getElementById('stat').innerText=`${data.length} شركة - ${data.reduce((a,b)=>a+b.items.length,0)} صنف`;
  render('');
 });
-function cat(t){
+function catInfo(t){
  t=t.toLowerCase();
- if(/حقن|أمبول|فيال|إبرة|محلول وريدي|vial|ampoule|injection/.test(t)) return '💉 حقن';
- if(/شراب|معلق|syrup|susp/.test(t)) return '🥤 شراب';
- if(/كريم|مرهم|جيل|لوسيون|cream|ointment|gel|lotion/.test(t)) return '🧴 كريمات وجل';
- if(/قطرة|قطرات|drop|eye|أذن|أنف/.test(t)) return '👁️ قطرات';
- if(/لبن|حليب|milk/.test(t)) return '🥛 ألبان';
- if(/أقراص|قرص|كبسولات|كبسولة|حبوب|tab|cap|tablet|capsule/.test(t)) return '💊 أقراص وكبسولات';
- if(/بخاخ|سبراي|spray/.test(t)) return '🌬️ بخاخات';
- if(/تحاميل|لبوس/.test(t)) return '💊 تحاميل';
- if(/أكياس|حبيبات|مسحوق|بودرة|sachet|powder/.test(t)) return '📦 أكياس ومساحيق';
- if(/شامبو|صابون/.test(t)) return '🧼 عناية';
- return '📦 أخرى';
+ if(/حقن|أمبول|فيال|إبرة|محلول وريدي|vial|ampoule|injection/.test(t)) return ['💉','حقن'];
+ if(/شراب|معلق|syrup|susp/.test(t)) return ['🥤','شراب'];
+ if(/كريم|مرهم|جيل|لوسيون|cream|ointment|gel|lotion/.test(t)) return ['🧴','كريمات وجل'];
+ if(/قطرة|قطرات|drop|eye|أذن|أنف/.test(t)) return ['👁️','قطرات'];
+ if(/لبن|حليب|milk/.test(t)) return ['🥛','ألبان'];
+ if(/أقراص|قرص|كبسولات|كبسولة|حبوب|tab|cap|tablet|capsule/.test(t)) return ['💊','أقراص وكبسولات'];
+ if(/بخاخ|سبراي|spray/.test(t)) return ['🌬️','بخاخات'];
+ if(/تحاميل|لبوس/.test(t)) return ['💊','تحاميل'];
+ if(/أكياس|حبيبات|مسحوق|بودرة|sachet|powder/.test(t)) return ['📦','أكياس ومساحيق'];
+ if(/شامبو|صابون/.test(t)) return ['🧼','عناية'];
+ return ['📦','أخرى'];
 }
 function render(q){
  q=q.trim().toLowerCase();
@@ -50,16 +50,20 @@ function render(q){
   if(q && !d.code.toLowerCase().includes(q) && !d['material group'].toLowerCase().includes(q)) return;
   count++; if(count>100) return;
   let div=document.createElement('div'); div.className='card';
-  div.innerHTML=`<b>${d.code} - ${d['material group']}</b> <span style="color:#94a3b8">(${d.items.length} صنف)</span><br><button class="small" onclick="toggle(${idx})">عرض الأصناف</button> <button class="small" onclick="makeList(${idx})">إنشاء قائمة واتساب</button><div id="items${idx}" style="display:none;margin-top:8px">${d.items.map(x=>'• '+x).join('<br>')}</div>`;
+  div.innerHTML=`<b>${d.code} - ${d['material group']}</b> <span style="color:#94a3b8">(${d.items.length} صنف)</span><br><button class="small" onclick="toggle(${idx})">عرض الأصناف</button> <button class="small" onclick="makeList(${idx})">إنشاء قائمة واتساب</button><div id="items${idx}" style="display:none;margin-top:8px">${d.items.map(x=>{let e=catInfo(x)[0]; return e+' • '+x;}).join('<br>')}</div>`;
   list.appendChild(div);
  });
 }
 function toggle(i){let e=document.getElementById('items'+i); e.style.display=e.style.display=='none'?'block':'none';}
 function makeList(i){
  let d=data[i]; let groups={};
- d.items.forEach(it=>{let c=cat(it); (groups[c]=groups[c]||[]).push(it);});
+ d.items.forEach(it=>{
+   let info=catInfo(it);
+   let key=info[0]+' '+info[1];
+   (groups[key]=groups[key]||[]).push(info[0]+' • '+it);
+ });
  let txt=`*${d.code} - ${d['material group']}*\n`;
- for(let k in groups){ txt+=`\n${k}:\n`+groups[k].map(x=>'• '+x).join('\n')+'\n'; }
+ for(let k in groups){ txt+=`\n${k}:\n`+groups[k].join('\n')+'\n'; }
  document.getElementById('out').value=txt;
  window.scrollTo(0,document.body.scrollHeight);
 }
