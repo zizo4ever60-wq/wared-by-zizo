@@ -3,16 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>وارد من Zizo</title>
+<title>وارد Zizo</title>
 <style>
 body{font-family:sans-serif;background:#0f172a;color:#fff;margin:0;padding:16px}
 h1{text-align:center}
 input{width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;box-sizing:border-box}
 .card{background:#1e293b;margin:10px 0;padding:12px;border-radius:12px}
-.card b{font-size:17px}
-.btn{background:#25D366;color:#fff;border:0;padding:10px 14px;border-radius:10px;width:100%;margin-top:10px;font-size:16px}
-.small{background:#334155;color:#fff;border:0;padding:8px;border-radius:8px;margin-top:6px}
-textarea{width:100%;height:200px;margin-top:10px;border-radius:10px;padding:10px;box-sizing:border-box}
+.btn{background:#25D366;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;margin-top:10px;font-size:16px}
+.small{background:#334155;color:#fff;border:0;padding:8px 10px;border-radius:8px;margin-top:6px}
+textarea{width:100%;height:220px;margin-top:10px;border-radius:10px;padding:10px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -42,9 +41,12 @@ function cat(t){
 function render(q){
  q=q.trim().toLowerCase();
  let list=document.getElementById('list'); list.innerHTML='';
- data.filter(d=>!q||d.code.toLowerCase().includes(q)||d['material group'].toLowerCase().includes(q)).slice(0,100).forEach((d,i)=>{
+ let count=0;
+ data.forEach((d,idx)=>{
+  if(q && !d.code.toLowerCase().includes(q) && !d['material group'].toLowerCase().includes(q)) return;
+  count++; if(count>100) return;
   let div=document.createElement('div'); div.className='card';
-  div.innerHTML=`<b>${d.code} - ${d['material group']}</b> <span style="color:#94a3b8">(${d.items.length} صنف)</span><br><button class="small" onclick="toggle(${i})">عرض الأصناف</button> <button class="small" onclick="makeList(${i})">إنشاء قائمة واتساب</button><div id="items${i}" style="display:none;margin-top:8px">${d.items.map(x=>'• '+x).join('<br>')}</div>`;
+  div.innerHTML=`<b>${d.code} - ${d['material group']}</b> <span style="color:#94a3b8">(${d.items.length} صنف)</span><br><button class="small" onclick="toggle(${idx})">عرض الأصناف</button> <button class="small" onclick="makeList(${idx})">إنشاء قائمة واتساب</button><div id="items${idx}" style="display:none;margin-top:8px">${d.items.map(x=>'• '+x).join('<br>')}</div>`;
   list.appendChild(div);
  });
 }
@@ -55,6 +57,7 @@ function makeList(i){
  let txt=`*${d.code} - ${d['material group']}*\n`;
  for(let k in groups){ txt+=`\n${k}:\n`+groups[k].map(x=>'• '+x).join('\n')+'\n'; }
  document.getElementById('out').value=txt;
+ window.scrollTo(0,document.body.scrollHeight);
 }
 function sendWA(){let t=document.getElementById('out').value; window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}
 document.getElementById('q').oninput=e=>render(e.target.value);
