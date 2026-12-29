@@ -15,22 +15,25 @@ header p{margin:4px 0 0;font-size:13px;opacity:.9}
 .wrap{max-width:900px;margin:auto;padding:12px}
 .search{width:100%;padding:12px;border-radius:12px;border:1px solid #ccc;font-size:16px;margin:10px 0}
 .count{background:#fff;padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:14px}
-.card{background:#fff;border-radius:12px;margin:8px 0;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.card .info{flex:1}
-.card .code{font-weight:bold;color:#0b7a6e;font-size:16px}
-.card .mat{font-size:15px;margin:2px 0}
-.card .dr{font-size:13px;color:#666}
-button{background:#0b7a6e;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap}
+.group{background:#fff;border-radius:14px;margin:10px 0;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.group-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.group-head .code{font-weight:bold;color:#0b7a6e;font-size:16px}
+.group-head .mat{font-size:15px;margin:2px 0}
+.group-head .dr{font-size:13px;color:#666}
+.items{display:none;margin-top:8px;border-top:1px solid #eee;padding-top:6px}
+.items.open{display:block}
+.item{display:flex;justify-content:space-between;align-items:center;background:#f9fbfc;border:1px solid #e6ecef;border-radius:10px;padding:7px 10px;margin:5px 0;font-size:14px}
+button{background:#0b7a6e;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12px;white-space:nowrap}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;display:none;z-index:99}
 </style>
 </head>
 <body>
 <header>
 <h2><img src="icon.png" style="width:50px;height:50px;vertical-align:middle;border-radius:12px"> Med</h2>
-<p>wared zizo - اختار الصنف وانسخه</p>
+<p>wared zizo - دوس على الشركة عشان تشوف أصنافها</p>
 </header>
 <div class="wrap">
-<input id="q" class="search" placeholder="ابحث بكود أو شركة أو اسم دكتور... مثال: فاركو أو D001">
+<input id="q" class="search" placeholder="ابحث باسم صنف أو شركة أو كود... مثال: ديكلوفين أو فاركو أو D001">
 <div id="count" class="count">جاري التحميل...</div>
 <div id="list"></div>
 </div>
@@ -44,24 +47,32 @@ async function load(){
 }
 function render(filter){
   const q=filter.trim();
-  let html='',n=0;
-  DATA.forEach(it=>{
-    const code=(it.code||it.group||'').trim();
-    const mat=(it['material group']||'').trim();
-    const dr=(it.dr||'').trim();
-    const text=`${code} ${mat} ${dr}`.trim();
-    if(q && !text.includes(q)) return;
-    n++;
-    html+=`<div class="card"><div class="info"><div class="code">${code}</div><div class="mat">${mat}</div><div class="dr">${dr}</div></div><button onclick="copyText(this)" data-text="${text.replace(/"/g,'&quot;')}">نسخ</button></div>`;
+  let html='', totalGroups=0, totalItems=0;
+  DATA.forEach((g,idx)=>{
+    const code=(g.code||g.group||'').trim();
+    const mat=(g['material group']||'').trim();
+    const items=g.items||[];
+    let filteredItems=items;
+    let matchGroup = !q || code.includes(q) || mat.includes(q);
+    if(q && !matchGroup){
+      filteredItems = items.filter(it=>it.includes(q));
+      if(!filteredItems.length) return;
+    }
+    totalGroups++; totalItems+=filteredItems.length;
+    let itemsHtml=filteredItems.map(it=>`<div class="item"><span>${it}</span><button onclick="copyText('${it.replace(/'/g,"\\'")}')">نسخ</button></div>`).join('');
+    html+=`<div class="group"><div class="group-head" onclick="toggle(${idx})"><div><div class="code">${code}</div><div class="mat">${mat}</div><div class="dr">${filteredItems.length} صنف</div></div><span>▼</span></div><div class="items ${q?'open':''}" id="items-${idx}">${itemsHtml||'لا توجد أصناف'}</div></div>`;
   });
-  document.getElementById('count').textContent=`عدد النتائج: ${n}`;
+  document.getElementById('count').textContent=`${totalGroups} شركة - ${totalItems} صنف`;
   document.getElementById('list').innerHTML=html||'لا توجد نتائج';
 }
-function copyText(btn){
-  navigator.clipboard.writeText(btn.dataset.text).then(()=>{
-    const t=document.getElementById('toast');
-    t.style.display='block';
-    setTimeout(()=>t.style.display='none',1500);
+function toggle(i){
+  document.getElementById('items-'+i).classList.toggle('open');
+}
+function copyText(t){
+  navigator.clipboard.writeText(t).then(()=>{
+    const toast=document.getElementById('toast');
+    toast.style.display='block';
+    setTimeout(()=>toast.style.display='none',1500);
   });
 }
 document.getElementById('q').addEventListener('input',e=>render(e.target.value));
